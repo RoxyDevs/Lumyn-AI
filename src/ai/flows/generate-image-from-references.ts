@@ -55,6 +55,9 @@ const generateImageFromReferencesFlow = ai.defineFlow(
     }
     
     combinedPrompt += "\n\nCombine all these references to create a cohesive, single image of one person. The final image should be of the highest quality, appearing like a real photograph."
+    if (input.negativePrompt) {
+        combinedPrompt += `\n\nExclude the following: ${input.negativePrompt}`;
+    }
 
     const promptForModel = [
         ...mediaParts,
@@ -68,7 +71,6 @@ const generateImageFromReferencesFlow = ai.defineFlow(
       config: {
         responseModalities: ['IMAGE'],
         aspectRatio: input.aspectRatio,
-        negativePrompt: input.negativePrompt,
       },
     });
 

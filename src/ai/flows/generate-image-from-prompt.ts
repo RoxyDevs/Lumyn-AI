@@ -43,10 +43,9 @@ const generateImageFromPromptFlow = ai.defineFlow(
   async input => {
     const {media} = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
-      prompt: input.prompt,
+      prompt: `${input.prompt} ${input.negativePrompt ? `Exclude the following: ${input.negativePrompt}` : ''}`,
       config: {
         aspectRatio: input.aspectRatio,
-        negativePrompt: input.negativePrompt,
       },
     });
 
