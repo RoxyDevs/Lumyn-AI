@@ -1,13 +1,15 @@
 
 'use client';
 
-import { Wand2, Palette } from 'lucide-react';
+import { Wand2, Palette, UploadCloud, User, PersonStanding, Shirt } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import { Logo } from './icons';
+import { Input } from '../ui/input';
+import { useState } from 'react';
 
 interface GenerationPanelProps {
   prompt: string;
@@ -15,6 +17,9 @@ interface GenerationPanelProps {
   onGenerate: () => void;
   onApplyPreset: (preset: string) => void;
   isLoading: boolean;
+  setFaceReference: (file: File | null) => void;
+  setBodyReference: (file: File | null) => void;
+  setOutfitReference: (file: File | null) => void;
 }
 
 const stylePresets = [
@@ -22,7 +27,60 @@ const stylePresets = [
   'Modern Fashion',
   'Beach Elegance',
   'Urban Chic',
+  'Vintage Glamour',
+  'Streetwear Edge',
+  'Bohemian Spirit',
+  'Minimalist Scandi',
+  'Athleisure Comfort',
+  'Futuristic Techwear',
 ];
+
+const FileInput = ({
+  label,
+  icon,
+  onFileChange,
+  disabled,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  onFileChange: (file: File | null) => void;
+  disabled?: boolean;
+}) => {
+  const [fileName, setFileName] = useState('');
+  const id = `file-input-${label.replace(/\s+/g, '-').toLowerCase()}`;
+
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={id} className="flex items-center gap-2">
+        {icon}
+        {label}
+      </Label>
+      <div className="flex items-center gap-2">
+        <Input
+          id={id}
+          type="file"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0] || null;
+            setFileName(file ? file.name : '');
+            onFileChange(file);
+          }}
+          accept="image/*"
+          disabled={disabled}
+        />
+        <label htmlFor={id} className="flex-1">
+          <Button variant="outline" className="w-full justify-start font-normal" asChild>
+            <div className="truncate">
+              <UploadCloud className="mr-2" />
+              {fileName || 'Choose image...'}
+            </div>
+          </Button>
+        </label>
+      </div>
+    </div>
+  );
+};
+
 
 export function GenerationPanel({
   prompt,
@@ -30,6 +88,9 @@ export function GenerationPanel({
   onGenerate,
   onApplyPreset,
   isLoading,
+  setFaceReference,
+  setBodyReference,
+  setOutfitReference,
 }: GenerationPanelProps) {
   return (
     <aside className="border-r bg-card hidden md:flex flex-col p-4">
@@ -55,7 +116,17 @@ export function GenerationPanel({
             />
           </div>
 
-          <Button onClick={onGenerate} disabled={isLoading || !prompt}>
+          <Separator />
+
+          <div className="grid gap-4">
+             <h3 className="text-lg font-headline">Image References</h3>
+             <FileInput label="Face Reference" icon={<User />} onFileChange={setFaceReference} disabled={isLoading} />
+             <FileInput label="Body Reference" icon={<PersonStanding />} onFileChange={setBodyReference} disabled={isLoading} />
+             <FileInput label="Outfit Reference" icon={<Shirt />} onFileChange={setOutfitReference} disabled={isLoading} />
+          </div>
+
+
+          <Button onClick={onGenerate} disabled={isLoading || !prompt} className="mt-auto">
             <Wand2 className="mr-2" />
             {isLoading ? 'Generating...' : 'Generate Image'}
           </Button>
@@ -75,7 +146,7 @@ export function GenerationPanel({
                   size="sm"
                   onClick={() => onApplyPreset(preset)}
                   disabled={isLoading}
-                  className="h-12"
+                  className="h-12 text-xs"
                 >
                   {preset}
                 </Button>

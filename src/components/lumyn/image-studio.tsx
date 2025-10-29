@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { applyStylePreset } from '@/ai/flows/apply-style-preset';
 import { enhanceGeneratedImage } from '@/ai/flows/enhance-generated-image';
 import { generateImageFromPrompt } from '@/ai/flows/generate-image-from-prompt';
+import { generateImageFromReferences } from '@/ai/flows/generate-image-from-references';
 import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { GenerationPanel } from './generation-panel';
 import { HistorySidebar } from './history-sidebar';
@@ -21,7 +22,10 @@ export type GeneratedImage = {
 export function ImageStudio() {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState<string>('');
-  
+  const [faceReference, setFaceReference] = useState<string | null>(null);
+  const [bodyReference, setBodyReference] = useState<string | null>(null);
+  const [outfitReference, setOutfitReference] = useState<string | null>(null);
+
   const [currentImage, setCurrentImage] = useState<GeneratedImage | null>(null);
   const [history, setHistory] = useState<GeneratedImage[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -43,11 +47,6 @@ export function ImageStudio() {
         setHistory(initialHistory);
       } catch (error) {
         console.error("Could not load initial image history:", error);
-        toast({
-          variant: 'destructive',
-          title: 'Error Loading History',
-          description: 'Could not load placeholder images.',
-        });
       }
     }
     loadInitialHistory();
@@ -57,7 +56,18 @@ export function ImageStudio() {
     setIsLoading(true);
     setCurrentImage(null);
     try {
-      const result = await generateImageFromPrompt({ prompt: basePrompt });
+      let result;
+      if (faceReference || bodyReference || outfitReference) {
+        result = await generateImageFromReferences({
+          prompt: basePrompt,
+          faceImageUrl: faceReference,
+          bodyImageUrl: bodyReference,
+          outfitImageUrl: outfitReference,
+        });
+      } else {
+        result = await generateImageFromPrompt({ prompt: basePrompt });
+      }
+
       const newImage: GeneratedImage = {
         id: new Date().toISOString(),
         prompt: basePrompt,
@@ -124,6 +134,19 @@ export function ImageStudio() {
     }
   };
 
+  const setFileReference = (file: File | null, setter: (value: string | null) => void) => {
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setter(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setter(null);
+    }
+  };
+
+
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[350px_1fr] lg:grid-cols-[400px_1fr] xl:grid-cols-[400px_1fr_300px]">
       <GenerationPanel
@@ -132,6 +155,9 @@ export function ImageStudio() {
         onGenerate={() => handleGenerate(prompt)}
         onApplyPreset={handleApplyPreset}
         isLoading={isLoading}
+        setFaceReference={(file) => setFileReference(file, setFaceReference)}
+        setBodyReference={(file) => setFileReference(file, setBodyReference)}
+        setOutfitReference={(file) => setFileReference(file, setOutfitReference)}
       />
       <main className="flex flex-col bg-background">
         <Viewer
