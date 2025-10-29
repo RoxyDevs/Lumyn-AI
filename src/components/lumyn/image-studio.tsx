@@ -43,10 +43,15 @@ export function ImageStudio() {
         setHistory(initialHistory);
       } catch (error) {
         console.error("Could not load initial image history:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Error Loading History',
+          description: 'Could not load placeholder images.',
+        });
       }
     }
     loadInitialHistory();
-  }, []);
+  }, [toast]);
 
   const handleGenerate = async (basePrompt: string) => {
     setIsLoading(true);
