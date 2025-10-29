@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "history-1",
+      "description": "Elegant woman in a city at night",
+      "imageUrl": "https://images.unsplash.com/photo-1633926388968-e741b0c0c2a3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3b21hbiUyMGNpdHl8ZW58MHx8fHwxNzYxNjE2NjU1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman city"
+    },
+    {
+      "id": "history-2",
+      "description": "Man in a modern suit, looking sharp",
+      "imageUrl": "https://images.unsplash.com/photo-1620064881980-1023851173f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYW4lMjBzdWl0fGVufDB8fHx8MTc2MTY5NzAwOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man suit"
+    },
+    {
+      "id": "history-3",
+      "description": "Beach elegance with a flowing dress",
+      "imageUrl": "https://images.unsplash.com/photo-1500815845799-7748ca339f27?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3b21hbiUyMGJlYWNofGVufDB8fHx8MTc2MTYzNTQ2OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman beach"
+    },
+    {
+      "id": "history-4",
+      "description": "Urban chic fashion on a city street",
+      "imageUrl": "https://images.unsplash.com/photo-1628565548998-7121f5417ed5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmYXNoaW9uJTIwc3RyZWV0fGVufDB8fHx8MTc2MTY5NzAwOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fashion street"
+    },
+    {
+      "id": "history-5",
+      "description": "Luxury lifestyle interior with gold accents",
+      "imageUrl": "https://images.unsplash.com/photo-1581784878214-8d5596b98a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBpbnRlcmlvcnxlbnwwfHx8fDE3NjE2NjcyMjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "luxury interior"
+    },
+    {
+      "id": "history-6",
+      "description": "A minimalist portrait with soft lighting",
+      "imageUrl": "https://images.unsplash.com/photo-1653875842174-429c1b467548?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwb3J0cmFpdCUyMG1pbmltYWx8ZW58MHx8fHwxNzYxNjk3MDA4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "portrait minimal"
+    },
+    {
+      "id": "history-7",
+      "description": "A close-up of a high-fashion accessory",
+      "imageUrl": "https://images.unsplash.com/photo-1591523734506-bc7d280f2719?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxmYXNoaW9uJTIwYWNjZXNzb3J5fGVufDB8fHx8MTc2MTY5NzAwOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fashion accessory"
+    },
+    {
+      "id": "history-8",
+      "description": "A sophisticated flatlay of items",
+      "imageUrl": "https://images.unsplash.com/photo-1533017568856-f6085fef5f1f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmxhdGxheSUyMGxpZmVzdHlsZXxlbnwwfHx8fDE3NjE2OTcwMDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "flatlay lifestyle"
+    }
+  ]
 }

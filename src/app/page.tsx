@@ -1,3 +1,9 @@
+import { ImageStudio } from "@/components/lumyn/image-studio";
+
 export default function Home() {
-  return <></>;
+  return (
+    <main>
+      <ImageStudio />
+    </main>
+  );
 }
