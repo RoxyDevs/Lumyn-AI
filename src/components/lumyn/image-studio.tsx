@@ -7,6 +7,7 @@ import { applyStylePreset } from '@/ai/flows/apply-style-preset';
 import { enhanceGeneratedImage } from '@/ai/flows/enhance-generated-image';
 import { generateImageFromPrompt } from '@/ai/flows/generate-image-from-prompt';
 import { generateImageFromReferences } from '@/ai/flows/generate-image-from-references';
+import { enhancePrompt } from '@/ai/flows/enhance-prompt';
 import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { GenerationPanel } from './generation-panel';
 import { HistorySidebar } from './history-sidebar';
@@ -31,6 +32,7 @@ export function ImageStudio() {
   const [history, setHistory] = useState<GeneratedImage[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isEnhancing, setIsEnhancing] = useState<boolean>(false);
+  const [isEnhancingPrompt, setIsEnhancingPrompt] = useState<boolean>(false);
 
   useEffect(() => {
     async function loadInitialHistory() {
@@ -122,6 +124,28 @@ export function ImageStudio() {
         setIsLoading(false);
     }
   };
+  
+  const handleEnhancePrompt = async () => {
+    if (!prompt) return;
+    setIsEnhancingPrompt(true);
+    try {
+      const result = await enhancePrompt({ prompt });
+      setPrompt(result.enhancedPrompt);
+      toast({
+        title: 'Prompt Enhanced',
+        description: 'Your prompt has been improved by AI.',
+      });
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Enhancement Failed',
+        description: 'Could not enhance the prompt. Please try again.',
+      });
+    } finally {
+      setIsEnhancingPrompt(false);
+    }
+  };
 
   const handleEnhance = async () => {
     if (!currentImage || isEnhancing) return;
@@ -182,7 +206,9 @@ export function ImageStudio() {
         setAspectRatio={setAspectRatio}
         onGenerate={() => handleGenerate(prompt)}
         onApplyPreset={handleApplyPreset}
+        onEnhancePrompt={handleEnhancePrompt}
         isLoading={isLoading}
+        isEnhancingPrompt={isEnhancingPrompt}
         setFaceReference={(file) => setFileReference(file, setFaceReference)}
         setBodyReference={(file) => setFileReference(file, setBodyReference)}
         setOutfitReference={(file) => setFileReference(file, setOutfitReference)}

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Wand2, Palette, UploadCloud, User, PersonStanding, Shirt, Ratio } from 'lucide-react';
+import { Wand2, Palette, UploadCloud, User, PersonStanding, Shirt, Ratio, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -25,7 +25,9 @@ interface GenerationPanelProps {
   setAspectRatio: (aspectRatio: string) => void;
   onGenerate: () => void;
   onApplyPreset: (preset: string) => void;
+  onEnhancePrompt: () => void;
   isLoading: boolean;
+  isEnhancingPrompt: boolean;
   setFaceReference: (file: File | null) => void;
   setBodyReference: (file: File | null) => void;
   setOutfitReference: (file: File | null) => void;
@@ -106,7 +108,9 @@ export function GenerationPanel({
   setAspectRatio,
   onGenerate,
   onApplyPreset,
+  onEnhancePrompt,
   isLoading,
+  isEnhancingPrompt,
   setFaceReference,
   setBodyReference,
   setOutfitReference,
@@ -122,16 +126,27 @@ export function GenerationPanel({
       <Card className="flex-1 flex flex-col border-0 shadow-none">
         <CardContent className="p-2 flex-1 flex flex-col gap-6">
           <div className="grid gap-2">
-            <Label htmlFor="prompt" className="text-lg font-headline">
-              Describe your vision
-            </Label>
+            <div className="flex justify-between items-center">
+              <Label htmlFor="prompt" className="text-lg font-headline">
+                Describe your vision
+              </Label>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onEnhancePrompt}
+                disabled={isLoading || isEnhancingPrompt || !prompt}
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isEnhancingPrompt ? 'Enhancing...' : 'Enhance'}
+              </Button>
+            </div>
             <Textarea
               id="prompt"
               placeholder="e.g., A stylish woman walking in Paris, Eiffel Tower in the background, golden hour"
               className="min-h-[120px] text-base"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              disabled={isLoading}
+              disabled={isLoading || isEnhancingPrompt}
             />
           </div>
 
