@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { applyStylePreset } from '@/ai/flows/apply-style-preset';
 import { enhanceGeneratedImage } from '@/ai/flows/enhance-generated-image';
 import { generateImageFromPrompt } from '@/ai/flows/generate-image-from-prompt';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { GenerationPanel } from './generation-panel';
 import { HistorySidebar } from './history-sidebar';
 import { Viewer } from './viewer';
@@ -28,12 +28,24 @@ export function ImageStudio() {
   const [isEnhancing, setIsEnhancing] = useState<boolean>(false);
 
   useEffect(() => {
-    const initialHistory = PlaceHolderImages.map((p) => ({
-      id: p.id,
-      prompt: p.description,
-      originalUrl: p.imageUrl,
-    }));
-    setHistory(initialHistory);
+    async function loadInitialHistory() {
+      try {
+        const response = await fetch('/placeholder-images.json');
+        if (!response.ok) {
+          throw new Error('Failed to fetch placeholder images');
+        }
+        const data: { placeholderImages: ImagePlaceholder[] } = await response.json();
+        const initialHistory = data.placeholderImages.map((p) => ({
+          id: p.id,
+          prompt: p.description,
+          originalUrl: p.imageUrl,
+        }));
+        setHistory(initialHistory);
+      } catch (error) {
+        console.error("Could not load initial image history:", error);
+      }
+    }
+    loadInitialHistory();
   }, []);
 
   const handleGenerate = async (basePrompt: string) => {
