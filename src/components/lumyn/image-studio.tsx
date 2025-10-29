@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { applyStylePreset } from '@/ai/flows/apply-style-preset';
 import { enhanceGeneratedImage } from '@/ai/flows/enhance-generated-image';
@@ -18,15 +18,16 @@ export type GeneratedImage = {
   enhancedUrl?: string;
 };
 
-const initialHistory: GeneratedImage[] = PlaceHolderImages.map((p) => ({
-  id: p.id,
-  prompt: p.description,
-  originalUrl: p.imageUrl,
-}));
-
 export function ImageStudio() {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState<string>('');
+  
+  const initialHistory = useMemo(() => PlaceHolderImages.map((p) => ({
+    id: p.id,
+    prompt: p.description,
+    originalUrl: p.imageUrl,
+  })), []);
+
   const [currentImage, setCurrentImage] = useState<GeneratedImage | null>(null);
   const [history, setHistory] = useState<GeneratedImage[]>(initialHistory);
   const [isLoading, setIsLoading] = useState<boolean>(false);
