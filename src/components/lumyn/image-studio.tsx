@@ -23,6 +23,7 @@ export type GeneratedImage = {
 export function ImageStudio() {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState<string>('');
+  const [negativePrompt, setNegativePrompt] = useState<string>('');
   const [aspectRatio, setAspectRatio] = useState<string>('4:3');
   const [faceReference, setFaceReference] = useState<string | null>(null);
   const [bodyReference, setBodyReference] = useState<string | null>(null);
@@ -67,9 +68,10 @@ export function ImageStudio() {
           bodyImageUrl: bodyReference,
           outfitImageUrl: outfitReference,
           aspectRatio,
+          negativePrompt,
         });
       } else {
-        result = await generateImageFromPrompt({ prompt: basePrompt, aspectRatio });
+        result = await generateImageFromPrompt({ prompt: basePrompt, aspectRatio, negativePrompt });
       }
 
       const newImage: GeneratedImage = {
@@ -101,7 +103,7 @@ export function ImageStudio() {
     setIsLoading(true);
     setCurrentImage(null);
     try {
-        const result = await applyStylePreset({ stylePreset: preset, aspectRatio });
+        const result = await applyStylePreset({ stylePreset: preset, aspectRatio, negativePrompt });
         const newImage: GeneratedImage = {
             id: new Date().toISOString(),
             prompt: presetPrompt,
@@ -202,6 +204,8 @@ export function ImageStudio() {
       <GenerationPanel
         prompt={prompt}
         setPrompt={setPrompt}
+        negativePrompt={negativePrompt}
+        setNegativePrompt={setNegativePrompt}
         aspectRatio={aspectRatio}
         setAspectRatio={setAspectRatio}
         onGenerate={() => handleGenerate(prompt)}

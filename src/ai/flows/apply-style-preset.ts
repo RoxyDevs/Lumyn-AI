@@ -17,6 +17,7 @@ const ApplyStylePresetInputSchema = z.object({
     .string()
     .describe("The style preset to apply (e.g., 'luxury lifestyle', 'modern fashion', 'beach elegance', 'urban chic')."),
   aspectRatio: z.string().optional().describe('The aspect ratio for the generated image.'),
+  negativePrompt: z.string().optional().describe('The negative prompt to exclude elements from the image.'),
 });
 export type ApplyStylePresetInput = z.infer<typeof ApplyStylePresetInputSchema>;
 
@@ -41,6 +42,7 @@ const applyStylePresetFlow = ai.defineFlow(
       model: 'googleai/imagen-4.0-fast-generate-001',
       config: {
         aspectRatio: input.aspectRatio,
+        negativePrompt: input.negativePrompt,
       },
     });
     if (!media) {

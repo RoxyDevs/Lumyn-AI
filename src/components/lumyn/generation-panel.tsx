@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Wand2, Palette, UploadCloud, User, PersonStanding, Shirt, Ratio, Sparkles } from 'lucide-react';
+import { Wand2, Palette, UploadCloud, User, PersonStanding, Shirt, Ratio, Sparkles, MinusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -21,6 +21,8 @@ import {
 interface GenerationPanelProps {
   prompt: string;
   setPrompt: (prompt: string) => void;
+  negativePrompt: string;
+  setNegativePrompt: (prompt: string) => void;
   aspectRatio: string;
   setAspectRatio: (aspectRatio: string) => void;
   onGenerate: () => void;
@@ -104,6 +106,8 @@ const FileInput = ({
 export function GenerationPanel({
   prompt,
   setPrompt,
+  negativePrompt,
+  setNegativePrompt,
   aspectRatio,
   setAspectRatio,
   onGenerate,
@@ -125,7 +129,7 @@ export function GenerationPanel({
       </div>
       <Card className="flex-1 flex flex-col border-0 shadow-none">
         <CardContent className="p-2 flex-1 flex flex-col gap-6">
-          <div className="grid gap-2">
+          <div className="grid gap-4">
             <div className="flex justify-between items-center">
               <Label htmlFor="prompt" className="text-lg font-headline">
                 Describe your vision
@@ -146,6 +150,21 @@ export function GenerationPanel({
               className="min-h-[120px] text-base"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
+              disabled={isLoading || isEnhancingPrompt}
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="negative-prompt" className="text-lg font-headline flex items-center gap-2">
+              <MinusCircle />
+              Negative Prompt
+            </Label>
+            <Textarea
+              id="negative-prompt"
+              placeholder="e.g., text, watermark, blurry, low quality"
+              className="text-base"
+              value={negativePrompt}
+              onChange={(e) => setNegativePrompt(e.target.value)}
               disabled={isLoading || isEnhancingPrompt}
             />
           </div>
