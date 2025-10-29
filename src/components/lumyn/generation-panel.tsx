@@ -46,6 +46,12 @@ const stylePresets = [
   'Minimalist Scandi',
   'Athleisure Comfort',
   'Futuristic Techwear',
+  'Golden Hour Glow',
+  'Film Noir',
+  'Cottagecore Dream',
+  'Cyberpunk City',
+  'Desert Mirage',
+  'Royalcore Fantasy',
 ];
 
 const imageFormats = [
