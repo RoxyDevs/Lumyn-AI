@@ -22,6 +22,7 @@ export type GeneratedImage = {
 export function ImageStudio() {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState<string>('');
+  const [aspectRatio, setAspectRatio] = useState<string>('4:3');
   const [faceReference, setFaceReference] = useState<string | null>(null);
   const [bodyReference, setBodyReference] = useState<string | null>(null);
   const [outfitReference, setOutfitReference] = useState<string | null>(null);
@@ -50,7 +51,7 @@ export function ImageStudio() {
       }
     }
     loadInitialHistory();
-  }, [toast]);
+  }, []);
 
   const handleGenerate = async (basePrompt: string) => {
     setIsLoading(true);
@@ -63,9 +64,10 @@ export function ImageStudio() {
           faceImageUrl: faceReference,
           bodyImageUrl: bodyReference,
           outfitImageUrl: outfitReference,
+          aspectRatio,
         });
       } else {
-        result = await generateImageFromPrompt({ prompt: basePrompt });
+        result = await generateImageFromPrompt({ prompt: basePrompt, aspectRatio });
       }
 
       const newImage: GeneratedImage = {
@@ -94,7 +96,31 @@ export function ImageStudio() {
   const handleApplyPreset = async (preset: string) => {
     const presetPrompt = `A high-fashion, influencer-style image with a ${preset} theme.`;
     setPrompt(presetPrompt);
-    handleGenerate(presetPrompt);
+    setIsLoading(true);
+    setCurrentImage(null);
+    try {
+        const result = await applyStylePreset({ stylePreset: preset, aspectRatio });
+        const newImage: GeneratedImage = {
+            id: new Date().toISOString(),
+            prompt: presetPrompt,
+            originalUrl: result.imageUrl,
+        };
+        setCurrentImage(newImage);
+        setHistory((prev) => [newImage, ...prev]);
+        toast({
+            title: 'Image Generated',
+            description: 'Your vision has come to life.',
+        });
+    } catch (error) {
+        console.error(error);
+        toast({
+            variant: 'destructive',
+            title: 'Generation Failed',
+            description: 'Could not generate image with the selected preset.',
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   const handleEnhance = async () => {
@@ -152,6 +178,8 @@ export function ImageStudio() {
       <GenerationPanel
         prompt={prompt}
         setPrompt={setPrompt}
+        aspectRatio={aspectRatio}
+        setAspectRatio={setAspectRatio}
         onGenerate={() => handleGenerate(prompt)}
         onApplyPreset={handleApplyPreset}
         isLoading={isLoading}
@@ -165,6 +193,7 @@ export function ImageStudio() {
           isLoading={isLoading}
           isEnhancing={isEnhancing}
           onEnhance={handleEnhance}
+          aspectRatio={aspectRatio}
         />
       </main>
       <HistorySidebar

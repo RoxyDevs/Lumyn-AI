@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Wand2, Palette, UploadCloud, User, PersonStanding, Shirt } from 'lucide-react';
+import { Wand2, Palette, UploadCloud, User, PersonStanding, Shirt, Ratio } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -10,10 +10,19 @@ import { Textarea } from '@/components/ui/textarea';
 import { Logo } from './icons';
 import { Input } from '../ui/input';
 import { useState } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface GenerationPanelProps {
   prompt: string;
   setPrompt: (prompt: string) => void;
+  aspectRatio: string;
+  setAspectRatio: (aspectRatio: string) => void;
   onGenerate: () => void;
   onApplyPreset: (preset: string) => void;
   isLoading: boolean;
@@ -34,6 +43,14 @@ const stylePresets = [
   'Athleisure Comfort',
   'Futuristic Techwear',
 ];
+
+const imageFormats = [
+    { label: 'Standard (4:3)', value: '4:3' },
+    { label: 'Cuadrado / Post (1:1)', value: '1:1' },
+    { label: 'Historia / Reel (9:16)', value: '9:16' },
+    { label: 'Retrato (4:5)', value: '4:5' },
+    { label: 'Horizontal / Portada (16:9)', value: '16:9' },
+]
 
 const FileInput = ({
   label,
@@ -85,6 +102,8 @@ const FileInput = ({
 export function GenerationPanel({
   prompt,
   setPrompt,
+  aspectRatio,
+  setAspectRatio,
   onGenerate,
   onApplyPreset,
   isLoading,
@@ -114,6 +133,22 @@ export function GenerationPanel({
               onChange={(e) => setPrompt(e.target.value)}
               disabled={isLoading}
             />
+          </div>
+
+          <div className="grid gap-2">
+             <Label htmlFor="aspect-ratio" className="text-lg font-headline flex items-center gap-2">
+                <Ratio /> Formato de Imagen
+             </Label>
+              <Select value={aspectRatio} onValueChange={setAspectRatio} disabled={isLoading}>
+                <SelectTrigger id="aspect-ratio">
+                    <SelectValue placeholder="Select image format" />
+                </SelectTrigger>
+                <SelectContent>
+                    {imageFormats.map(format => (
+                        <SelectItem key={format.value} value={format.value}>{format.label}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
           </div>
 
           <Separator />

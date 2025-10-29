@@ -9,12 +9,30 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '../ui/badge';
 import { Separator } from '../ui/separator';
+import { cn } from '@/lib/utils';
 
 interface ViewerProps {
   image: GeneratedImage | null;
   isLoading: boolean;
   isEnhancing: boolean;
   onEnhance: () => void;
+  aspectRatio?: string;
+}
+
+function getAspectRatioClass(aspectRatio: string | undefined) {
+    switch (aspectRatio) {
+        case '1:1':
+            return 'aspect-square';
+        case '9:16':
+            return 'aspect-[9/16]';
+        case '4:5':
+            return 'aspect-[4/5]';
+        case '16:9':
+            return 'aspect-video';
+        case '4:3':
+        default:
+            return 'aspect-[4/3]';
+    }
 }
 
 export function Viewer({
@@ -22,6 +40,7 @@ export function Viewer({
   isLoading,
   isEnhancing,
   onEnhance,
+  aspectRatio = '4:3',
 }: ViewerProps) {
   const displayUrl = image?.enhancedUrl || image?.originalUrl;
 
@@ -37,11 +56,13 @@ export function Viewer({
     link.click();
     document.body.removeChild(link);
   };
+  
+  const aspectRatioClass = getAspectRatioClass(aspectRatio);
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-6 lg:p-8 gap-6">
       <div className="flex-1 flex items-center justify-center">
-        <Card className="w-full max-w-3xl aspect-[4/3] flex items-center justify-center relative overflow-hidden shadow-lg">
+        <Card className={cn("w-full max-w-3xl flex items-center justify-center relative overflow-hidden shadow-lg", aspectRatioClass)}>
           {isLoading && !image && (
             <div
               className="w-full h-full flex flex-col items-center justify-center gap-4"

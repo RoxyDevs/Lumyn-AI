@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Generates an image based on a text prompt.
@@ -12,6 +13,7 @@ import {z} from 'genkit';
 
 const GenerateImageFromPromptInputSchema = z.object({
   prompt: z.string().describe('The text prompt to generate an image from.'),
+  aspectRatio: z.string().optional().describe('The aspect ratio for the generated image.'),
 });
 export type GenerateImageFromPromptInput = z.infer<typeof GenerateImageFromPromptInputSchema>;
 
@@ -41,6 +43,9 @@ const generateImageFromPromptFlow = ai.defineFlow(
     const {media} = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
       prompt: input.prompt,
+      config: {
+        aspectRatio: input.aspectRatio,
+      },
     });
 
     return {imageUrl: media.url!};

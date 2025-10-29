@@ -16,6 +16,7 @@ const ApplyStylePresetInputSchema = z.object({
   stylePreset: z
     .string()
     .describe("The style preset to apply (e.g., 'luxury lifestyle', 'modern fashion', 'beach elegance', 'urban chic')."),
+  aspectRatio: z.string().optional().describe('The aspect ratio for the generated image.'),
 });
 export type ApplyStylePresetInput = z.infer<typeof ApplyStylePresetInputSchema>;
 
@@ -38,6 +39,9 @@ const applyStylePresetFlow = ai.defineFlow(
     const {media} = await ai.generate({
       prompt: `Generate an image in the style of ${input.stylePreset}. Focus on capturing the essence of the style.`,
       model: 'googleai/imagen-4.0-fast-generate-001',
+      config: {
+        aspectRatio: input.aspectRatio,
+      },
     });
     if (!media) {
       throw new Error('No image was generated.');

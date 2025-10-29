@@ -16,6 +16,7 @@ const GenerateImageFromReferencesInputSchema = z.object({
   faceImageUrl: z.string().nullable().describe('A data URI of the face reference image.'),
   bodyImageUrl: z.string().nullable().describe('A data URI of the body reference image.'),
   outfitImageUrl: z.string().nullable().describe('A data URI of the outfit reference image.'),
+  aspectRatio: z.string().optional().describe('The aspect ratio for the generated image.'),
 });
 export type GenerateImageFromReferencesInput = z.infer<typeof GenerateImageFromReferencesInputSchema>;
 
@@ -65,6 +66,7 @@ const generateImageFromReferencesFlow = ai.defineFlow(
       prompt: promptForModel,
       config: {
         responseModalities: ['IMAGE'],
+        aspectRatio: input.aspectRatio,
       },
     });
 
