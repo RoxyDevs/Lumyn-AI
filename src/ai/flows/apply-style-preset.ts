@@ -39,9 +39,10 @@ const applyStylePresetFlow = ai.defineFlow(
   async input => {
     const {media} = await ai.generate({
       prompt: `Generate an image in the style of ${input.stylePreset}. Focus on capturing the essence of the style. ${input.negativePrompt ? `Exclude the following: ${input.negativePrompt}` : ''}`,
-      model: 'googleai/imagen-4.0-fast-generate-001',
+      model: 'googleai/gemini-2.5-flash-image-preview',
       config: {
         aspectRatio: input.aspectRatio,
+        responseModalities: ['IMAGE'],
       },
     });
     if (!media) {
