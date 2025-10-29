@@ -77,7 +77,7 @@ export function ImageStudio() {
   };
 
   const handleApplyPreset = async (preset: string) => {
-    const presetPrompt = `An influencer-style image, theme: ${preset}`;
+    const presetPrompt = `A high-fashion, influencer-style image with a ${preset} theme.`;
     setPrompt(presetPrompt);
     handleGenerate(presetPrompt);
   };

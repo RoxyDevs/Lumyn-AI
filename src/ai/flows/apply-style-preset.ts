@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -27,14 +28,6 @@ export async function applyStylePreset(input: ApplyStylePresetInput): Promise<Ap
   return applyStylePresetFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'applyStylePresetPrompt',
-  input: {schema: ApplyStylePresetInputSchema},
-  output: {schema: ApplyStylePresetOutputSchema},
-  prompt: `Generate an image in the style of {{{stylePreset}}}. Focus on capturing the essence of the style.
-`,
-});
-
 const applyStylePresetFlow = ai.defineFlow(
   {
     name: 'applyStylePresetFlow',
@@ -43,7 +36,7 @@ const applyStylePresetFlow = ai.defineFlow(
   },
   async input => {
     const {media} = await ai.generate({
-      prompt: prompt,
+      prompt: `Generate an image in the style of ${input.stylePreset}. Focus on capturing the essence of the style.`,
       model: 'googleai/imagen-4.0-fast-generate-001',
     });
     if (!media) {

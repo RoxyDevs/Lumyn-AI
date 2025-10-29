@@ -31,14 +31,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  async rewrites() {
-    return [
-      {
-        source: '/placeholder-images.json',
-        destination: '/src/lib/placeholder-images.json',
-      },
-    ]
-  },
 };
 
 export default nextConfig;
