@@ -3,13 +3,11 @@ import type { SVGProps } from 'react';
 export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
+      width="160"
+      height="40"
+      viewBox="0 0 160 40"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
       <defs>
@@ -18,12 +16,24 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
           <stop offset="100%" stopColor="#FFA500" />
         </linearGradient>
       </defs>
+      {/* Star Icon */}
       <path
-        d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z"
+        d="M20 2 L23.09 13.26L34.14 15L23.09 16.74L20 28L16.91 16.74L5.86 15L16.91 13.26Z"
         fill="url(#gold-gradient)"
         stroke="#DAA520"
         strokeWidth="0.5"
       />
+      {/* Text "LUMYN AI" */}
+      <text
+        x="45"
+        y="25"
+        fontFamily="Playfair Display, serif"
+        fontSize="24"
+        fontWeight="700"
+        fill="white"
+      >
+        LUMYN AI
+      </text>
     </svg>
   );
 }
