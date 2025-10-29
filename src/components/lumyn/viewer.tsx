@@ -25,8 +25,8 @@ function getAspectRatioClass(aspectRatio: string | undefined) {
             return 'aspect-square';
         case '9:16':
             return 'aspect-[9/16]';
-        case '4:5':
-            return 'aspect-[4/5]';
+        case '3:4':
+            return 'aspect-[3/4]';
         case '16:9':
             return 'aspect-video';
         case '4:3':

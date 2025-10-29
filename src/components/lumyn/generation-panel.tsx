@@ -58,7 +58,7 @@ const imageFormats = [
     { label: 'Standard (4:3)', value: '4:3' },
     { label: 'Cuadrado / Post (1:1)', value: '1:1' },
     { label: 'Historia / Reel (9:16)', value: '9:16' },
-    { label: 'Retrato (4:5)', value: '4:5' },
+    { label: 'Retrato (3:4)', value: '3:4' },
     { label: 'Horizontal / Portada (16:9)', value: '16:9' },
 ]
 
