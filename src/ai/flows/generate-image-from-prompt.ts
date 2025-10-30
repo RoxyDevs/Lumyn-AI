@@ -42,10 +42,9 @@ const generateImageFromPromptFlow = ai.defineFlow(
   },
   async input => {
     const {media} = await ai.generate({
-      model: 'googleai/gemini-2.school-flash-image-preview',
+      model: 'googleai/gemini-2.5-flash-image-preview',
       prompt: `${input.prompt} ${input.negativePrompt ? `Exclude the following: ${input.negativePrompt}` : ''}`,
       config: {
-        aspectRatio: input.aspectRatio,
         responseModalities: ['IMAGE'],
       },
     });

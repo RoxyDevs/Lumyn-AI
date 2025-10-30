@@ -70,7 +70,6 @@ const generateImageFromReferencesFlow = ai.defineFlow(
       prompt: promptForModel,
       config: {
         responseModalities: ['IMAGE'],
-        aspectRatio: input.aspectRatio,
       },
     });
 
