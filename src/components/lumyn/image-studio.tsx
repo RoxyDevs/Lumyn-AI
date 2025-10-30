@@ -67,11 +67,10 @@ export function ImageStudio() {
           faceImageUrl: faceReference,
           bodyImageUrl: bodyReference,
           outfitImageUrl: outfitReference,
-          aspectRatio,
           negativePrompt,
         });
       } else {
-        result = await generateImageFromPrompt({ prompt: basePrompt, aspectRatio, negativePrompt });
+        result = await generateImageFromPrompt({ prompt: basePrompt, negativePrompt });
       }
 
       const newImage: GeneratedImage = {
@@ -103,7 +102,7 @@ export function ImageStudio() {
     setIsLoading(true);
     setCurrentImage(null);
     try {
-        const result = await applyStylePreset({ stylePreset: preset, aspectRatio, negativePrompt });
+        const result = await applyStylePreset({ stylePreset: preset, negativePrompt });
         const newImage: GeneratedImage = {
             id: new Date().toISOString(),
             prompt: presetPrompt,

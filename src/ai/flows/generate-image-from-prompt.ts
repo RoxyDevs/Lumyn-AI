@@ -13,7 +13,6 @@ import {z} from 'genkit';
 
 const GenerateImageFromPromptInputSchema = z.object({
   prompt: z.string().describe('The text prompt to generate an image from.'),
-  aspectRatio: z.string().optional().describe('The aspect ratio for the generated image.'),
   negativePrompt: z.string().optional().describe('The negative prompt to exclude elements from the image.'),
 });
 export type GenerateImageFromPromptInput = z.infer<typeof GenerateImageFromPromptInputSchema>;

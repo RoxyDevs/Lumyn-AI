@@ -16,7 +16,6 @@ const ApplyStylePresetInputSchema = z.object({
   stylePreset: z
     .string()
     .describe("The style preset to apply (e.g., 'luxury lifestyle', 'modern fashion', 'beach elegance', 'urban chic')."),
-  aspectRatio: z.string().optional().describe('The aspect ratio for the generated image.'),
   negativePrompt: z.string().optional().describe('The negative prompt to exclude elements from the image.'),
 });
 export type ApplyStylePresetInput = z.infer<typeof ApplyStylePresetInputSchema>;
