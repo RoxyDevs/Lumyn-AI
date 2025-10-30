@@ -73,6 +73,10 @@ export function ImageStudio() {
         result = await generateImageFromPrompt({ prompt: basePrompt, negativePrompt });
       }
 
+      if (!result || !result.imageUrl) {
+        throw new Error('Image generation failed to return a valid URL.');
+      }
+
       const newImage: GeneratedImage = {
         id: new Date().toISOString(),
         prompt: basePrompt,
@@ -89,7 +93,7 @@ export function ImageStudio() {
       toast({
         variant: 'destructive',
         title: 'Generation Failed',
-        description: 'Could not generate image. Please try a different prompt.',
+        description: 'Could not generate image. The free tier quota might be exceeded. Please try again later.',
       });
     } finally {
       setIsLoading(false);
@@ -99,31 +103,7 @@ export function ImageStudio() {
   const handleApplyPreset = async (preset: string) => {
     const presetPrompt = `A high-fashion, influencer-style image with a ${preset} theme.`;
     setPrompt(presetPrompt);
-    setIsLoading(true);
-    setCurrentImage(null);
-    try {
-        const result = await applyStylePreset({ stylePreset: preset, negativePrompt });
-        const newImage: GeneratedImage = {
-            id: new Date().toISOString(),
-            prompt: presetPrompt,
-            originalUrl: result.imageUrl,
-        };
-        setCurrentImage(newImage);
-        setHistory((prev) => [newImage, ...prev]);
-        toast({
-            title: 'Image Generated',
-            description: 'Your vision has come to life.',
-        });
-    } catch (error) {
-        console.error(error);
-        toast({
-            variant: 'destructive',
-            title: 'Generation Failed',
-            description: 'Could not generate image with the selected preset.',
-        });
-    } finally {
-        setIsLoading(false);
-    }
+    await handleGenerate(presetPrompt);
   };
   
   const handleEnhancePrompt = async () => {
@@ -178,7 +158,7 @@ export function ImageStudio() {
       toast({
         variant: 'destructive',
         title: 'Enhancement Failed',
-        description: 'Could not enhance the image. Please try again.',
+        description: 'Could not enhance the image. The free tier quota might be exceeded.',
       });
     } finally {
       setIsEnhancing(false);
