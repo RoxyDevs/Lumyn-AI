@@ -1,9 +1,5 @@
-import { ImageStudio } from "@/components/lumyn/image-studio";
+import { redirect } from 'next/navigation';
 
 export default function Home() {
-  return (
-    <main>
-      <ImageStudio />
-    </main>
-  );
+  redirect('/studio');
 }

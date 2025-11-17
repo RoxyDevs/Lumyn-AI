@@ -1,0 +1,14 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can read their own profile
+    match /users/{userId} {
+      allow read: if request.auth.uid == userId;
+      // Users can create their own profile upon signup
+      allow create: if request.auth.uid == userId && request.resource.data.uid == userId;
+      // Users can update their own coin balance and trial status
+      allow update: if request.auth.uid == userId;
+    }
+  }
+}

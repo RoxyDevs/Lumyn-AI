@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,6 +11,8 @@ import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { GenerationPanel } from './generation-panel';
 import { HistorySidebar } from './history-sidebar';
 import { Viewer } from './viewer';
+import { User } from 'firebase/auth';
+import { Header } from './header';
 
 export type GeneratedImage = {
   id: string;
@@ -20,7 +21,11 @@ export type GeneratedImage = {
   enhancedUrl?: string;
 };
 
-export function ImageStudio() {
+interface ImageStudioProps {
+  user: User;
+}
+
+export function ImageStudio({ user }: ImageStudioProps) {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState<string>('');
   const [negativePrompt, setNegativePrompt] = useState<string>('');
@@ -74,7 +79,7 @@ export function ImageStudio() {
       } else {
         result = await generateImageFromPrompt({ prompt: basePrompt, negativePrompt });
       }
-
+      
       if (!result || !result.imageUrl) {
         throw new Error('Image generation failed to return a valid URL.');
       }
@@ -210,6 +215,7 @@ export function ImageStudio() {
         setOutfitReference={(file) => setFileReference(file, setOutfitReference)}
       />
       <main className="flex flex-col bg-background">
+        <Header user={user} />
         <Viewer
           image={currentImage}
           isLoading={isLoading}
