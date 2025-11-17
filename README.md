@@ -1,6 +1,6 @@
 # Lumyn AI - AI Influencer Image Studio
 
-Welcome to Lumyn AI, a powerful and intuitive web application designed to generate stunning, influencer-style imagery using the latest in generative AI technology. This tool is perfect for content creators, marketers, designers, and anyone looking to create high-quality, photorealistic images with fine-tuned control.
+Welcome to 
 
 ## ✨ Core Features
 
@@ -62,3 +62,4 @@ To get the project up and running on your local machine, follow these simple ste
 -   `npm run start`: Starts a production server.
 -   `npm run lint`: Lints the codebase using Next.js's built-in ESLint configuration.
 -   `npm run typecheck`: Runs the TypeScript compiler to check for type errors.
+# Lumyn-AI
