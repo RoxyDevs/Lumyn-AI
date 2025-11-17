@@ -26,13 +26,6 @@ export async function generateImageFromPrompt(input: GenerateImageFromPromptInpu
   return generateImageFromPromptFlow(input);
 }
 
-const generateImageFromPromptPrompt = ai.definePrompt({
-  name: 'generateImageFromPromptPrompt',
-  input: {schema: GenerateImageFromPromptInputSchema},
-  output: {schema: GenerateImageFromPromptOutputSchema},
-  prompt: `Generate an image based on the following prompt:\n\n{{{prompt}}}`, 
-});
-
 const generateImageFromPromptFlow = ai.defineFlow(
   {
     name: 'generateImageFromPromptFlow',
@@ -41,31 +34,34 @@ const generateImageFromPromptFlow = ai.defineFlow(
   },
   async input => {
     const {media} = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-image-preview',
+      model: 'googleai/imagen-4.0-fast-generate-001',
       prompt: `${input.prompt} ${input.negativePrompt ? `Exclude the following: ${input.negativePrompt}` : ''}`,
       config: {
-        responseModalities: ['IMAGE'],
         safetySettings: [
           {
             category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-            threshold: 'BLOCK_ONLY_HIGH',
+            threshold: 'BLOCK_NONE',
           },
           {
             category: 'HARM_CATEGORY_HATE_SPEECH',
-            threshold: 'BLOCK_ONLY_HIGH',
+            threshold: 'BLOCK_NONE',
           },
           {
             category: 'HARM_CATEGORY_HARASSMENT',
-            threshold: 'BLOCK_ONLY_HIGH',
+            threshold: 'BLOCK_NONE',
           },
           {
             category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-            threshold: 'BLOCK_ONLY_HIGH',
+            threshold: 'BLOCK_NONE',
           },
         ],
       },
     });
 
+    if (!media) {
+      throw new Error("The model did not return an image.");
+    }
+    
     return {imageUrl: media.url!};
   }
 );
