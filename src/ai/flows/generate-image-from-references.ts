@@ -22,6 +22,7 @@ export type GenerateImageFromReferencesInput = z.infer<typeof GenerateImageFromR
 
 const GenerateImageFromReferencesOutputSchema = z.object({
   imageUrl: z.string().describe('The URL of the generated image.'),
+  isPlaceholder: z.boolean().optional().describe('Indicates if the image is a placeholder due to API limitations.'),
 });
 export type GenerateImageFromReferencesOutput = z.infer<typeof GenerateImageFromReferencesOutputSchema>;
 
@@ -36,47 +37,14 @@ const generateImageFromReferencesFlow = ai.defineFlow(
     outputSchema: GenerateImageFromReferencesOutputSchema,
   },
   async (input) => {
-    // CONTINGENCY: The multi-image reference model (gemini-2.5-flash-image-preview) has a very restrictive
-    // free tier quota that is exhausted almost immediately. As a fallback to prevent constant errors,
-    // this flow will now use the text-to-image model, which will ignore the image references but
-    // will still generate an image based on the text prompt, keeping the app functional.
-    // To re-enable reference images, a paid plan for the Google AI API is required.
-
-    let combinedPrompt = `Generate a full HD, hyper-realistic image. ${input.prompt}.`;
-    
-    if (input.negativePrompt) {
-        combinedPrompt += `\n\nExclude the following: ${input.negativePrompt}`;
-    }
-    
-    const { media } = await ai.generate({
-      model: 'googleai/imagen-4.0-fast-generate-001', // Using the text-to-image model as a fallback.
-      prompt: combinedPrompt,
-      config: {
-        safetySettings: [
-          {
-            category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-            threshold: 'BLOCK_NONE',
-          },
-          {
-            category: 'HARM_CATEGORY_HATE_SPEECH',
-            threshold: 'BLOCK_NONE',
-          },
-          {
-            category: 'HARM_CATEGORY_HARASSMENT',
-            threshold: 'BLOCK_NONE',
-          },
-          {
-            category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-            threshold: 'BLOCK_NONE',
-          },
-        ],
-      },
-    });
-
-    if (!media) {
-        throw new Error("The model did not return an image.");
-    }
-
-    return { imageUrl: media.url! };
+    // CONTINGENCY: The Imagen API and multi-image reference models require a billed account
+    // or have very restrictive free tiers. To prevent the app from crashing,
+    // we will return a placeholder image and a flag.
+    console.log('Image generation API requires a billed account. Returning a placeholder image.');
+    const placeholderUrl = `https://picsum.photos/seed/${Math.random()}/1024/768`;
+    return {
+      imageUrl: placeholderUrl,
+      isPlaceholder: true,
+    };
   }
 );

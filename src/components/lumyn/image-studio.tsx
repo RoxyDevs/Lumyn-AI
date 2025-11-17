@@ -61,7 +61,9 @@ export function ImageStudio() {
     setCurrentImage(null);
     try {
       let result;
-      if (faceReference || bodyReference || outfitReference) {
+      const hasReferences = faceReference || bodyReference || outfitReference;
+
+      if (hasReferences) {
         result = await generateImageFromReferences({
           prompt: basePrompt,
           faceImageUrl: faceReference,
@@ -76,6 +78,14 @@ export function ImageStudio() {
       if (!result || !result.imageUrl) {
         throw new Error('Image generation failed to return a valid URL.');
       }
+      
+      if (result.isPlaceholder) {
+        toast({
+            variant: 'destructive',
+            title: 'Billed Account Required',
+            description: 'Image generation is only available on a billed plan. Showing a placeholder image instead.',
+        });
+      }
 
       const newImage: GeneratedImage = {
         id: new Date().toISOString(),
@@ -84,10 +94,14 @@ export function ImageStudio() {
       };
       setCurrentImage(newImage);
       setHistory((prev) => [newImage, ...prev]);
-      toast({
-        title: 'Image Generated',
-        description: 'Your vision has come to life.',
-      });
+
+      if (!result.isPlaceholder) {
+        toast({
+            title: 'Image Generated',
+            description: 'Your vision has come to life.',
+        });
+      }
+
     } catch (error) {
       console.error(error);
       toast({
