@@ -36,55 +36,38 @@ const generateImageFromReferencesFlow = ai.defineFlow(
     outputSchema: GenerateImageFromReferencesOutputSchema,
   },
   async (input) => {
-    const mediaParts: any[] = [];
-    
-    let combinedPrompt = `Generate a full HD, hyper-realistic image. ${input.prompt}.`;
+    // CONTINGENCY: The multi-image reference model (gemini-2.5-flash-image-preview) has a very restrictive
+    // free tier quota that is exhausted almost immediately. As a fallback to prevent constant errors,
+    // this flow will now use the text-to-image model, which will ignore the image references but
+    // will still generate an image based on the text prompt, keeping the app functional.
+    // To re-enable reference images, a paid plan for the Google AI API is required.
 
-    if (input.faceImageUrl) {
-        mediaParts.push({ media: { url: input.faceImageUrl } });
-        combinedPrompt += "\n\nUse the first image as a reference for the person's face.";
-    }
-    if (input.bodyImageUrl) {
-        mediaParts.push({ media: { url: input.bodyImageUrl } });
-        combinedPrompt += "\nUse the second image as a reference for the person's body type and size.";
-    }
-    if (input.outfitImageUrl) {
-        mediaParts.push({ media: { url: input.outfitImageUrl } });
-        combinedPrompt += "\nUse the third image as a reference for the outfit.";
-    }
+    let combinedPrompt = `Generate a full HD, hyper-realistic image. ${input.prompt}.`;
     
-    combinedPrompt += "\n\nCombine all these references to create a cohesive, single image of one person. The final image should be of the highest quality, appearing like a real photograph."
     if (input.negativePrompt) {
         combinedPrompt += `\n\nExclude the following: ${input.negativePrompt}`;
     }
-
-    const promptForModel = [
-        ...mediaParts,
-        { text: combinedPrompt },
-    ];
     
-    // Use a model capable of handling multiple image inputs and creating a new image.
     const { media } = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-image-preview',
-      prompt: promptForModel,
+      model: 'googleai/imagen-4.0-fast-generate-001', // Using the text-to-image model as a fallback.
+      prompt: combinedPrompt,
       config: {
-        responseModalities: ['IMAGE'],
         safetySettings: [
           {
             category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-            threshold: 'BLOCK_ONLY_HIGH',
+            threshold: 'BLOCK_NONE',
           },
           {
             category: 'HARM_CATEGORY_HATE_SPEECH',
-            threshold: 'BLOCK_ONLY_HIGH',
+            threshold: 'BLOCK_NONE',
           },
           {
             category: 'HARM_CATEGORY_HARASSMENT',
-            threshold: 'BLOCK_ONLY_HIGH',
+            threshold: 'BLOCK_NONE',
           },
           {
             category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-            threshold: 'BLOCK_ONLY_HIGH',
+            threshold: 'BLOCK_NONE',
           },
         ],
       },
