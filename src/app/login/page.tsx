@@ -8,7 +8,8 @@ import {
   signInWithPopup,
   RecaptchaVerifier,
   signInWithPhoneNumber,
-  ConfirmationResult
+  ConfirmationResult,
+  User
 } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp, getDoc } from 'firebase/firestore';
 
@@ -19,12 +20,14 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth, useFirestore, useUser } from '@/firebase';
 import { Logo } from '@/components/lumyn/icons';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const auth = useAuth();
   const firestore = useFirestore();
   const { user, loading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
   
   const [isClient, setIsClient] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -36,7 +39,11 @@ export default function LoginPage() {
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [sending, setSending] = useState(false);
-  const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
+  
+  // We use a ref for recaptchaVerifier so it persists across renders
+  const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
+  const recaptchaContainerRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     setIsClient(true);
@@ -48,21 +55,9 @@ export default function LoginPage() {
     }
   }, [user, loading, router, isClient]);
 
-  // Initialize RecaptchaVerifier
-  useEffect(() => {
-    if (auth && !recaptchaVerifier.current) {
-      recaptchaVerifier.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        'size': 'invisible',
-        'callback': (response: any) => {
-          // reCAPTCHA solved, you can now send the phone number.
-        }
-      });
-    }
-  }, [auth]);
-
-  const createUserProfile = async (user: any) => {
+  const createUserProfile = async (firebaseUser: User) => {
     if (!firestore) return;
-    const userRef = doc(firestore, 'users', user.uid);
+    const userRef = doc(firestore, 'users', firebaseUser.uid);
     const userDoc = await getDoc(userRef);
 
     if (!userDoc.exists()) {
@@ -71,14 +66,14 @@ export default function LoginPage() {
       trialEndsAt.setDate(trialEndsAt.getDate() + trialDays);
 
       await setDoc(userRef, {
-        uid: user.uid,
-        email: user.email, // Might be null for phone users
-        phoneNumber: user.phoneNumber, // Add phone number
-        displayName: user.displayName,
-        photoURL: user.photoURL,
+        uid: firebaseUser.uid,
+        email: firebaseUser.email,
+        phoneNumber: firebaseUser.phoneNumber,
+        displayName: firebaseUser.displayName,
+        photoURL: firebaseUser.photoURL,
         createdAt: serverTimestamp(),
         trialEndsAt: trialEndsAt.toISOString(),
-        coins: 100, // Initial coins
+        coins: 100,
       });
     }
     router.push('/studio');
@@ -91,19 +86,47 @@ export default function LoginPage() {
       const result = await signInWithPopup(auth, provider);
       await createUserProfile(result.user);
     } catch (error: any) {
-      console.error('Error signing in with Google: ', error);
+       if (error.code !== 'auth/cancelled-popup-request') {
+        console.error('Error signing in with Google: ', error);
+        toast({
+          variant: 'destructive',
+          title: 'Sign-in Failed',
+          description: error.message || 'An unknown error occurred.',
+        });
+      }
     }
   };
 
   const handleSendCode = async () => {
-    if (!auth || !phoneNumber || !recaptchaVerifier.current) return;
+    if (!auth || !phoneNumber || !recaptchaContainerRef.current) return;
+    
     setSending(true);
+
     try {
-      const result = await signInWithPhoneNumber(auth, phoneNumber, recaptchaVerifier.current);
+      // Initialize RecaptchaVerifier only when needed
+      if (!recaptchaVerifierRef.current) {
+        recaptchaVerifierRef.current = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
+          'size': 'invisible',
+          'callback': () => {
+            // This callback is called when reCAPTCHA is solved.
+          }
+        });
+      }
+
+      const verifier = recaptchaVerifierRef.current;
+      const result = await signInWithPhoneNumber(auth, phoneNumber, verifier);
       setConfirmationResult(result);
-      setVerifying(true); // Show verification code input
-    } catch (error) {
+      setVerifying(true);
+      toast({ title: 'Verification code sent!' });
+    } catch (error: any) {
       console.error("Error sending verification code", error);
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Send Code',
+        description: error.message || 'Please check the phone number and try again.',
+      });
+      // Reset reCAPTCHA if it fails, allowing a retry
+      recaptchaVerifierRef.current?.clear();
     } finally {
       setSending(false);
     }
@@ -114,18 +137,23 @@ export default function LoginPage() {
     try {
       const result = await confirmationResult.confirm(verificationCode);
       await createUserProfile(result.user);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error verifying code", error);
+      toast({
+        variant: 'destructive',
+        title: 'Verification Failed',
+        description: error.message || 'The code is incorrect. Please try again.',
+      });
     }
   };
 
   if (!isClient || loading || user) {
-    return null; // Prevents hydration errors
+    return null;
   }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
-      <div id="recaptcha-container"></div>
+      <div ref={recaptchaContainerRef} id="recaptcha-container"></div>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4"><Logo /></div>
