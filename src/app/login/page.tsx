@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp, getDoc } from 'firebase/firestore';
@@ -15,6 +15,11 @@ export default function LoginPage() {
   const firestore = useFirestore();
   const { user, loading } = useUser();
   const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     if (!loading && user) {
@@ -58,7 +63,7 @@ export default function LoginPage() {
     }
   };
   
-  if(loading || user) {
+  if (!isClient || loading || user) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
             <p>Loading...</p>
