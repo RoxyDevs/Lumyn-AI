@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
@@ -61,20 +62,35 @@ export default function LoginPage() {
     const userDoc = await getDoc(userRef);
 
     if (!userDoc.exists()) {
-      const trialDays = 3;
-      const trialEndsAt = new Date();
-      trialEndsAt.setDate(trialEndsAt.getDate() + trialDays);
+      // Creator account gets lifetime premium access
+      if (firebaseUser.email === 'roxdev2023@gmail.com') {
+        await setDoc(userRef, {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          phoneNumber: firebaseUser.phoneNumber,
+          displayName: firebaseUser.displayName,
+          photoURL: firebaseUser.photoURL,
+          createdAt: serverTimestamp(),
+          trialEndsAt: new Date('9999-12-31T23:59:59Z').toISOString(), // Lifetime access
+          coins: 999999, // Effectively unlimited coins
+        });
+      } else {
+        // Standard user gets a 3-day trial
+        const trialDays = 3;
+        const trialEndsAt = new Date();
+        trialEndsAt.setDate(trialEndsAt.getDate() + trialDays);
 
-      await setDoc(userRef, {
-        uid: firebaseUser.uid,
-        email: firebaseUser.email,
-        phoneNumber: firebaseUser.phoneNumber,
-        displayName: firebaseUser.displayName,
-        photoURL: firebaseUser.photoURL,
-        createdAt: serverTimestamp(),
-        trialEndsAt: trialEndsAt.toISOString(),
-        coins: 100,
-      });
+        await setDoc(userRef, {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          phoneNumber: firebaseUser.phoneNumber,
+          displayName: firebaseUser.displayName,
+          photoURL: firebaseUser.photoURL,
+          createdAt: serverTimestamp(),
+          trialEndsAt: trialEndsAt.toISOString(),
+          coins: 100,
+        });
+      }
     }
     router.push('/studio');
   };
