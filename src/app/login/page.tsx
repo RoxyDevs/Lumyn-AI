@@ -22,10 +22,10 @@ export default function LoginPage() {
   }, []);
 
   useEffect(() => {
-    if (!loading && user) {
+    if (isClient && !loading && user) {
       router.replace('/studio');
     }
-  }, [user, loading, router]);
+  }, [user, loading, router, isClient]);
 
   const handleSignIn = async () => {
     if (!auth || !firestore) return;
@@ -58,17 +58,20 @@ export default function LoginPage() {
         // User already exists, just log them in.
         router.push('/studio');
       }
-    } catch (error) {
-      console.error('Error signing in with Google: ', error);
+    } catch (error: any) {
+      if (error.code === 'auth/cancelled-popup-request') {
+        // User closed the popup, this is not a critical error.
+        console.log('Sign-in popup closed by user.');
+      } else {
+        console.error('Error signing in with Google: ', error);
+      }
     }
   };
   
   if (!isClient || loading || user) {
-    return (
-        <div className="flex items-center justify-center min-h-screen bg-background">
-            <p>Loading...</p>
-        </div>
-    )
+    // While loading or if user is already logged in, don't render the login form.
+    // This prevents hydration errors and content flashing.
+    return null;
   }
 
   return (
