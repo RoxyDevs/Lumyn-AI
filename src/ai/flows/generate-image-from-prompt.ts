@@ -19,6 +19,7 @@ export type GenerateImageFromPromptInput = z.infer<typeof GenerateImageFromPromp
 
 const GenerateImageFromPromptOutputSchema = z.object({
   imageUrl: z.string().describe('The URL of the generated image.'),
+  isPlaceholder: z.boolean().optional().describe('Indicates if the image is a placeholder due to API limitations.'),
 });
 export type GenerateImageFromPromptOutput = z.infer<typeof GenerateImageFromPromptOutputSchema>;
 
@@ -26,28 +27,20 @@ export async function generateImageFromPrompt(input: GenerateImageFromPromptInpu
   return generateImageFromPromptFlow(input);
 }
 
-const generateImageFromPromptPrompt = ai.definePrompt({
-  name: 'generateImageFromPromptPrompt',
-  input: {schema: GenerateImageFromPromptInputSchema},
-  output: {schema: GenerateImageFromPromptOutputSchema},
-  prompt: `Generate an image based on the following prompt:\n\n{{{prompt}}}`, 
-});
-
 const generateImageFromPromptFlow = ai.defineFlow(
   {
     name: 'generateImageFromPromptFlow',
     inputSchema: GenerateImageFromPromptInputSchema,
     outputSchema: GenerateImageFromPromptOutputSchema,
   },
-  async input => {
-    const {media} = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-image-preview',
-      prompt: `${input.prompt} ${input.negativePrompt ? `Exclude the following: ${input.negativePrompt}` : ''}`,
-      config: {
-        responseModalities: ['IMAGE'],
-      },
-    });
-
-    return {imageUrl: media.url!};
+  async (input) => {
+    // CONTINGENCY: The Imagen API requires a billed account.
+    // To prevent the app from crashing for free-tier users, we will return a placeholder.
+    console.log('Imagen API requires a billed account. Returning a placeholder image.');
+    const placeholderUrl = `https://picsum.photos/seed/${Math.random()}/1024/768`;
+    return {
+      imageUrl: placeholderUrl,
+      isPlaceholder: true,
+    };
   }
 );

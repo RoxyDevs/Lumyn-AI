@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,6 +11,8 @@ import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { GenerationPanel } from './generation-panel';
 import { HistorySidebar } from './history-sidebar';
 import { Viewer } from './viewer';
+import { User } from 'firebase/auth';
+import { Header } from './header';
 
 export type GeneratedImage = {
   id: string;
@@ -20,7 +21,11 @@ export type GeneratedImage = {
   enhancedUrl?: string;
 };
 
-export function ImageStudio() {
+interface ImageStudioProps {
+  user: User;
+}
+
+export function ImageStudio({ user }: ImageStudioProps) {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState<string>('');
   const [negativePrompt, setNegativePrompt] = useState<string>('');
@@ -61,7 +66,9 @@ export function ImageStudio() {
     setCurrentImage(null);
     try {
       let result;
-      if (faceReference || bodyReference || outfitReference) {
+      const hasReferences = faceReference || bodyReference || outfitReference;
+
+      if (hasReferences) {
         result = await generateImageFromReferences({
           prompt: basePrompt,
           faceImageUrl: faceReference,
@@ -72,9 +79,17 @@ export function ImageStudio() {
       } else {
         result = await generateImageFromPrompt({ prompt: basePrompt, negativePrompt });
       }
-
+      
       if (!result || !result.imageUrl) {
         throw new Error('Image generation failed to return a valid URL.');
+      }
+      
+      if (result.isPlaceholder) {
+        toast({
+            variant: 'destructive',
+            title: 'Billed Account Required',
+            description: 'Image generation is only available on a billed plan. Showing a placeholder image instead.',
+        });
       }
 
       const newImage: GeneratedImage = {
@@ -84,10 +99,14 @@ export function ImageStudio() {
       };
       setCurrentImage(newImage);
       setHistory((prev) => [newImage, ...prev]);
-      toast({
-        title: 'Image Generated',
-        description: 'Your vision has come to life.',
-      });
+
+      if (!result.isPlaceholder) {
+        toast({
+            title: 'Image Generated',
+            description: 'Your vision has come to life.',
+        });
+      }
+
     } catch (error) {
       console.error(error);
       toast({
@@ -100,10 +119,9 @@ export function ImageStudio() {
     }
   };
 
-  const handleApplyPreset = async (preset: string) => {
+  const handleApplyPreset = (preset: string) => {
     const presetPrompt = `A high-fashion, influencer-style image with a ${preset} theme.`;
     setPrompt(presetPrompt);
-    await handleGenerate(presetPrompt);
   };
   
   const handleEnhancePrompt = async () => {
@@ -197,6 +215,7 @@ export function ImageStudio() {
         setOutfitReference={(file) => setFileReference(file, setOutfitReference)}
       />
       <main className="flex flex-col bg-background">
+        <Header user={user} />
         <Viewer
           image={currentImage}
           isLoading={isLoading}

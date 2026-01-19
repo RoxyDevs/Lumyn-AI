@@ -22,6 +22,7 @@ export type GenerateImageFromReferencesInput = z.infer<typeof GenerateImageFromR
 
 const GenerateImageFromReferencesOutputSchema = z.object({
   imageUrl: z.string().describe('The URL of the generated image.'),
+  isPlaceholder: z.boolean().optional().describe('Indicates if the image is a placeholder due to API limitations.'),
 });
 export type GenerateImageFromReferencesOutput = z.infer<typeof GenerateImageFromReferencesOutputSchema>;
 
@@ -36,46 +37,14 @@ const generateImageFromReferencesFlow = ai.defineFlow(
     outputSchema: GenerateImageFromReferencesOutputSchema,
   },
   async (input) => {
-    const mediaParts: any[] = [];
-    
-    let combinedPrompt = `Generate a full HD, hyper-realistic image. ${input.prompt}.`;
-
-    if (input.faceImageUrl) {
-        mediaParts.push({ media: { url: input.faceImageUrl } });
-        combinedPrompt += "\n\nUse the first image as a reference for the person's face.";
-    }
-    if (input.bodyImageUrl) {
-        mediaParts.push({ media: { url: input.bodyImageUrl } });
-        combinedPrompt += "\nUse the second image as a reference for the person's body type and size.";
-    }
-    if (input.outfitImageUrl) {
-        mediaParts.push({ media: { url: input.outfitImageUrl } });
-        combinedPrompt += "\nUse the third image as a reference for the outfit.";
-    }
-    
-    combinedPrompt += "\n\nCombine all these references to create a cohesive, single image of one person. The final image should be of the highest quality, appearing like a real photograph."
-    if (input.negativePrompt) {
-        combinedPrompt += `\n\nExclude the following: ${input.negativePrompt}`;
-    }
-
-    const promptForModel = [
-        ...mediaParts,
-        { text: combinedPrompt },
-    ];
-    
-    // Use a model capable of handling multiple image inputs and creating a new image.
-    const { media } = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-image-preview',
-      prompt: promptForModel,
-      config: {
-        responseModalities: ['IMAGE'],
-      },
-    });
-
-    if (!media) {
-        throw new Error("The model did not return an image.");
-    }
-
-    return { imageUrl: media.url! };
+    // CONTINGENCY: The Imagen API and multi-image reference models require a billed account
+    // or have very restrictive free tiers. To prevent the app from crashing,
+    // we will return a placeholder image and a flag.
+    console.log('Image generation API requires a billed account. Returning a placeholder image.');
+    const placeholderUrl = `https://picsum.photos/seed/${Math.random()}/1024/768`;
+    return {
+      imageUrl: placeholderUrl,
+      isPlaceholder: true,
+    };
   }
 );

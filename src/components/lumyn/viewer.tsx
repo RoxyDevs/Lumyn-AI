@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -10,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '../ui/badge';
 import { Separator } from '../ui/separator';
 import { cn } from '@/lib/utils';
+import { Logo } from './icons';
 
 interface ViewerProps {
   image: GeneratedImage | null;
@@ -78,8 +78,8 @@ export function Viewer({
             </div>
           )}
           {!isLoading && !image && (
-            <div className="text-center text-muted-foreground p-8">
-              <ImageIcon className="mx-auto h-16 w-16 mb-4" />
+            <div className="text-center text-muted-foreground p-8 flex flex-col items-center">
+              <Logo className="h-16 w-auto mb-4" />
               <h2 className="text-2xl font-headline mb-2 text-foreground">
                 Welcome to Lumyn AI
               </h2>

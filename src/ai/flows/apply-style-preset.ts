@@ -22,6 +22,7 @@ export type ApplyStylePresetInput = z.infer<typeof ApplyStylePresetInputSchema>;
 
 const ApplyStylePresetOutputSchema = z.object({
   imageUrl: z.string().describe('The URL of the generated image.'),
+  isPlaceholder: z.boolean().optional().describe('Indicates if the image is a placeholder due to API limitations.'),
 });
 export type ApplyStylePresetOutput = z.infer<typeof ApplyStylePresetOutputSchema>;
 
@@ -35,18 +36,14 @@ const applyStylePresetFlow = ai.defineFlow(
     inputSchema: ApplyStylePresetInputSchema,
     outputSchema: ApplyStylePresetOutputSchema,
   },
-  async input => {
-    const {media} = await ai.generate({
-      prompt: `Generate an image in the style of ${input.stylePreset}. Focus on capturing the essence of the style. ${input.negativePrompt ? `Exclude the following: ${input.negativePrompt}` : ''}`,
-      model: 'googleai/gemini-2.5-flash-image-preview',
-      config: {
-        responseModalities: ['IMAGE'],
-      },
-    });
-    if (!media) {
-      throw new Error('No image was generated.');
-    }
-
-    return {imageUrl: media.url};
+  async (input) => {
+    // CONTINGENCY: The Imagen API requires a billed account.
+    // To prevent the app from crashing for free-tier users, we will return a placeholder.
+    console.log('Imagen API requires a billed account. Returning a placeholder image.');
+    const placeholderUrl = `https://picsum.photos/seed/${Math.random()}/1024/768`;
+    return {
+      imageUrl: placeholderUrl,
+      isPlaceholder: true,
+    };
   }
 );
